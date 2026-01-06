@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assistant IA - Kanban Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: calc(100vh - 180px);
+    }
+    
+    .message-bubble {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .typing-dot {
+        animation: typingBounce 1.4s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typingBounce {
+        0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+    
+    .tool-card {
+        transition: all 0.3s ease;
+    }
+    .tool-card:hover {
+        transform: translateY(-4px);
+    }
+    
+    .chat-input:focus {
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    
+    /* Gradient text */
+    .gradient-text {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl shadow-lg shadow-purple-500/30 mb-4">
+            <i class="fas fa-robot text-white text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold gradient-text">Assistant IA</h1>
+        <p class="text-gray-500 mt-2">Votre assistant intelligent pour la gestion de projet</p>
+    </div>
+    
+    <!-- Quick Tools -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <button onclick="askAI('Comment puis-je mieux organiser mes tâches ?')" class="tool-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-purple-200 text-left group">
+            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-3 group-hover:bg-purple-200 transition">
+                <i class="fas fa-tasks text-purple-600 text-xl"></i>
+            </div>
+            <h4 class="font-semibold text-gray-900">Organisation</h4>
+            <p class="text-sm text-gray-500 mt-1">Conseils d'organisation</p>
+        </button>
+        
+        <button onclick="askAI('Quelles tâches dois-je prioriser en premier ?')" class="tool-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-blue-200 text-left group">
+            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-3 group-hover:bg-blue-200 transition">
+                <i class="fas fa-bullseye text-blue-600 text-xl"></i>
+            </div>
+            <h4 class="font-semibold text-gray-900">Priorités</h4>
+            <p class="text-sm text-gray-500 mt-1">Aide à la priorisation</p>
+        </button>
+        
+        <button onclick="askAI('Donne-moi des astuces pour améliorer ma productivité avec Kanban')" class="tool-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-green-200 text-left group">
+            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-3 group-hover:bg-green-200 transition">
+                <i class="fas fa-chart-line text-green-600 text-xl"></i>
+            </div>
+            <h4 class="font-semibold text-gray-900">Productivité</h4>
+            <p class="text-sm text-gray-500 mt-1">Astuces efficaces</p>
+        </button>
+        
+        <button onclick="askAI('Analyse l état de mon projet et donne-moi des recommandations')" class="tool-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-orange-200 text-left group">
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-3 group-hover:bg-orange-200 transition">
+                <i class="fas fa-chart-pie text-orange-600 text-xl"></i>
+            </div>
+            <h4 class="font-semibold text-gray-900">Analyse</h4>
+            <p class="text-sm text-gray-500 mt-1">Vue d'ensemble projet</p>
+        </button>
+    </div>
+    
+    <!-- Chat Container -->
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+        <!-- Chat Header -->
+        <div class="bg-gradient-to-r from-primary-600 to-purple-600 px-6 py-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-comments text-white"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white">Chat avec l'IA</h3>
+                    <p class="text-white/70 text-sm">Posez vos questions sur vos projets</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Messages Area -->
+        <div class="chat-container overflow-y-auto p-6 bg-gray-50/50" id="chatMessages">
+            <!-- Welcome Message -->
+            <div class="flex items-start space-x-3 message-bubble">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+                    <i class="fas fa-robot text-white"></i>
+                </div>
+                <div class="bg-white rounded-2xl rounded-tl-none p-4 shadow-sm border border-gray-100 max-w-lg">
+                    <p class="text-gray-700">
+                        Bonjour ! Je suis votre assistant IA pour Kanban Pro.
+                    </p>
+                    <p class="text-gray-700 mt-2">
+                        Je peux vous aider à :
+                    </p>
+                    <ul class="mt-2 space-y-1 text-gray-600">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2 text-xs"></i> Organiser vos tâches</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2 text-xs"></i> Prioriser votre travail</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2 text-xs"></i> Analyser vos projets</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2 text-xs"></i> Générer des descriptions</li>
+                    </ul>
+                    <p class="text-gray-700 mt-3">
+                        Comment puis-je vous aider aujourd'hui ?
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="border-t border-gray-100 p-4 bg-white">
+            <div class="flex items-center space-x-3">
+                <div class="flex-1 relative">
+                    <input type="text" 
+                           id="chatInput" 
+                           class="chat-input w-full px-5 py-4 bg-gray-100 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary-500 transition outline-none text-gray-700 placeholder-gray-400"
+                           placeholder="Écrivez votre message..."
+                           onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()" id="sendBtn" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-gradient-to-r from-primary-500 to-purple-500 rounded-xl flex items-center justify-center text-white hover:opacity-90 transition shadow-lg">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex items-center justify-center mt-3 text-xs text-gray-400">
+                <i class="fas fa-info-circle mr-1"></i>
+                Propulsé par l'IA • Les réponses peuvent ne pas être exactes
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function addMessage(content, isUser = false) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `flex items-start space-x-3 message-bubble mt-4 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`;
+    
+    const avatar = isUser 
+        ? `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-blue-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+               <span class="text-white font-medium text-sm">{{ user.first_name|slice:":1"|upper }}</span>
+           </div>`
+        : `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+               <i class="fas fa-robot text-white"></i>
+           </div>`;
+    
+    const bubbleClass = isUser 
+        ? 'bg-gradient-to-r from-primary-500 to-purple-500 text-white rounded-tr-none' 
+        : 'bg-white border border-gray-100 text-gray-700 rounded-tl-none';
+    
+    messageDiv.innerHTML = `
+        ${avatar}
+        <div class="${bubbleClass} rounded-2xl p-4 shadow-sm max-w-lg">
+            <p class="whitespace-pre-wrap">${content}</p>
+        </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addTypingIndicator() {
+    const typingDiv = document.createElement('div');
+    typingDiv.id = 'typingIndicator';
+    typingDiv.className = 'flex items-start space-x-3 message-bubble mt-4';
+    typingDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0 shadow-lg">
+            <i class="fas fa-robot text-white"></i>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-2xl rounded-tl-none p-4 shadow-sm">
+            <div class="flex space-x-1">
+                <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+            </div>
+        </div>
+    `;
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function removeTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+}
+
+async function sendMessage() {
+    const message = chatInput.value.trim();
+    if (!message) return;
+    
+    addMessage(message, true);
+    chatInput.value = '';
+    sendBtn.disabled = true;
+    
+    addTypingIndicator();
+    
+    try {
+        const response = await fetch('/api/ai/chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ 
+                message: message,
+                project_id: getProjectId()
+            })
+        });
+        
+        const data = await response.json();
+        removeTypingIndicator();
+        
+        if (data.error) {
+            addMessage('❌ ' + data.error);
+        } else {
+            addMessage(data.response);
+        }
+    } catch (error) {
+        removeTypingIndicator();
+        addMessage('❌ Erreur de connexion. Vérifiez votre configuration API.');
+    }
+    
+    sendBtn.disabled = false;
+    chatInput.focus();
+}
+
+function askAI(question) {
+    chatInput.value = question;
+    sendMessage();
+}
+
+function getProjectId() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('project') || null;
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Focus input on load
+chatInput.focus();
+</script>
+{% endblock %}

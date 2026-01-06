@@ -1,0 +1,33 @@
+# Django Core
+Django>=5.0,<6.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.3.0
+
+# Database
+psycopg2-binary>=2.9.9
+
+# Authentication
+django-allauth>=0.59.0
+djangorestframework-simplejwt>=5.3.0
+
+# Real-time
+channels>=4.0.0
+channels-redis>=4.1.0
+daphne>=4.0.0
+
+# Utils
+python-dotenv>=1.0.0
+Pillow>=10.1.0
+django-filter>=23.5
+
+# Development
+django-debug-toolbar>=4.2.0
+
+# Production
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+
+# IA (choisir selon votre provider)
+google-generativeai>=0.3.0  # Pour Google Gemini (gratuit)
+openai>=1.0.0               # Pour OpenAI (payant)
+requests>=2.31.0            # Pour Ollama (local gratuit)

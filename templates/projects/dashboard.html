@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Kanban Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header avec statistiques -->
+    <div class="mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">
+                    Bonjour, {{ user.first_name|default:user.username }}
+                </h1>
+                <p class="text-gray-500 mt-1">Voici un aperçu de vos projets</p>
+            </div>
+            <a href="{% url 'projects:project_create' %}" class="inline-flex items-center px-6 py-3 rounded-xl gradient-primary text-white font-medium hover:opacity-90 transition shadow-lg shadow-primary-500/30 card-hover">
+                <i class="fas fa-plus mr-2"></i>
+                Nouveau Projet
+            </a>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Total Projets</p>
+                        <p class="text-2xl font-bold text-gray-900 mt-1">{{ projects.count }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-folder text-primary-600"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">En cours</p>
+                        <p class="text-2xl font-bold text-green-600 mt-1">{{ projects.count }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-play text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Mes tâches</p>
+                        <p class="text-2xl font-bold text-orange-600 mt-1">{{ user.assigned_tasks.count|default:0 }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-tasks text-orange-600"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Collaborateurs</p>
+                        <p class="text-2xl font-bold text-purple-600 mt-1">{{ total_members|default:0 }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="bg-gradient-to-r from-primary-600 to-purple-600 rounded-2xl p-6 mb-8 text-white shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-robot mr-2"></i>
+                    Besoin d'aide avec vos tâches ?
+                </h2>
+                <p class="text-white/80 mt-1">Notre assistant IA peut vous aider à organiser et prioriser votre travail</p>
+            </div>
+            <a href="{% url 'ai:chat' %}" class="inline-flex items-center px-6 py-3 bg-white text-primary-600 rounded-xl font-medium hover:bg-gray-50 transition shadow-lg">
+                <i class="fas fa-magic mr-2"></i>
+                Essayer l'IA
+            </a>
+        </div>
+    </div>
+    
+    <!-- Projects Grid -->
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-900">Mes Projets</h2>
+        <div class="flex items-center space-x-2">
+            <button class="p-2 rounded-lg bg-primary-100 text-primary-600">
+                <i class="fas fa-th-large"></i>
+            </button>
+            <button class="p-2 rounded-lg text-gray-400 hover:bg-gray-100">
+                <i class="fas fa-list"></i>
+            </button>
+        </div>
+    </div>
+    
+    {% if projects %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for project in projects %}
+        <a href="{% url 'projects:project_detail' project.pk %}" class="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+            <!-- Project Header with gradient -->
+            <div class="h-24 gradient-primary relative">
+                <div class="absolute inset-0 bg-black/10"></div>
+                <div class="absolute bottom-4 left-4 right-4">
+                    <h2 class="text-xl font-bold text-white truncate">{{ project.name }}</h2>
+                </div>
+                {% if project.owner == request.user %}
+                <div class="absolute top-3 right-3">
+                    <span class="px-2 py-1 bg-white/20 backdrop-blur-sm text-white text-xs rounded-lg">
+                        <i class="fas fa-crown mr-1"></i> Propriétaire
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Project Body -->
+            <div class="p-5">
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ project.description|truncatewords:20|default:"Aucune description" }}</p>
+                
+                <!-- Progress bar (dummy) -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>Progression</span>
+                        <span>{% widthratio project.boards.count 1 100 %}%</span>
+                    </div>
+                    <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary-500 to-purple-500 rounded-full" style="width: {% widthratio project.boards.count 1 100 %}%"></div>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                        <span class="flex items-center">
+                            <i class="fas fa-columns mr-1.5 text-primary-500"></i>
+                            {{ project.boards.count }}
+                        </span>
+                        <span class="flex items-center">
+                            <i class="fas fa-users mr-1.5 text-purple-500"></i>
+                            {{ project.members.count }}
+                        </span>
+                    </div>
+                    <div class="flex -space-x-2">
+                        {% for member in project.members.all|slice:":3" %}
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-primary-400 to-purple-400 border-2 border-white flex items-center justify-center text-white text-xs font-medium">
+                            {{ member.first_name|slice:":1"|upper }}
+                        </div>
+                        {% endfor %}
+                        {% if project.members.count > 3 %}
+                        <div class="w-7 h-7 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-gray-600 text-xs font-medium">
+                            +{{ project.members.count|add:"-3" }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        
+        <!-- Add New Project Card -->
+        <a href="{% url 'projects:project_create' %}" class="group border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:border-primary-400 hover:bg-primary-50/50 transition card-hover">
+            <div class="w-16 h-16 rounded-2xl bg-gray-100 group-hover:bg-primary-100 flex items-center justify-center mb-4 transition">
+                <i class="fas fa-plus text-2xl text-gray-400 group-hover:text-primary-600 transition"></i>
+            </div>
+            <h3 class="font-semibold text-gray-600 group-hover:text-primary-600 transition">Créer un projet</h3>
+            <p class="text-sm text-gray-400 mt-1">Démarrez un nouveau projet</p>
+        </a>
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+        <div class="w-20 h-20 mx-auto bg-gray-100 rounded-2xl flex items-center justify-center mb-6">
+            <i class="fas fa-folder-open text-4xl text-gray-400"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">Aucun projet</h3>
+        <p class="text-gray-500 mb-6 max-w-sm mx-auto">
+            Créez votre premier projet pour commencer à organiser vos tâches avec Kanban
+        </p>
+        <a href="{% url 'projects:project_create' %}" class="inline-flex items-center px-6 py-3 rounded-xl gradient-primary text-white font-medium hover:opacity-90 transition shadow-lg shadow-primary-500/30">
+            <i class="fas fa-plus mr-2"></i>
+            Créer mon premier projet
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

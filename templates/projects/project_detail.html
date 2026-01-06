@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - Kanban{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ project.name }}</h1>
+            <p class="text-gray-600 mt-1">{{ project.description }}</p>
+        </div>
+        
+        <div class="flex space-x-2">
+            <a href="{% url 'projects:project_update' project.pk %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">
+                Modifier
+            </a>
+            <a href="{% url 'projects:project_delete' project.pk %}" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                Supprimer
+            </a>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Boards Section -->
+        <div class="lg:col-span-3">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Tableaux</h2>
+                <button onclick="document.getElementById('boardModal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm">
+                    + Nouveau Tableau
+                </button>
+            </div>
+            
+            {% if boards %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for board in boards %}
+                <a href="{% url 'tasks:board_detail' board.pk %}" class="bg-white rounded-lg shadow p-4 hover:shadow-lg transition">
+                    <h3 class="font-semibold text-gray-900">{{ board.name }}</h3>
+                    <p class="text-gray-600 text-sm mt-1">{{ board.description }}</p>
+                    <div class="flex justify-between mt-3 text-sm text-gray-500">
+                        <span>{{ board.columns.count }} colonnes</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Aucun tableau. Créez-en un pour commencer.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Members Section -->
+        <div>
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-semibold">Membres</h2>
+                    <button onclick="document.getElementById('inviteModal').classList.remove('hidden')" class="text-blue-600 hover:text-blue-700 text-sm">
+                        + Inviter
+                    </button>
+                </div>
+                
+                <ul class="space-y-3">
+                    {% for member in members %}
+                    <li class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm">
+                            {{ member.user.get_initials }}
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium">{{ member.user.get_full_name }}</p>
+                            <p class="text-xs text-gray-500">{{ member.get_role_display }}</p>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Board Modal -->
+<div id="boardModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md">
+        <h3 class="text-xl font-bold mb-4">Nouveau Tableau</h3>
+        <form method="post" action="{% url 'projects:create_board' project.pk %}">
+            {% csrf_token %}
+            {{ board_form.as_p }}
+            <div class="flex justify-end space-x-2 mt-4">
+                <button type="button" onclick="document.getElementById('boardModal').classList.add('hidden')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded">Annuler</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Créer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Invite Modal -->
+<div id="inviteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md">
+        <h3 class="text-xl font-bold mb-4">Inviter un membre</h3>
+        <form method="post" action="{% url 'projects:invite_member' project.pk %}">
+            {% csrf_token %}
+            {{ invite_form.as_p }}
+            <div class="flex justify-end space-x-2 mt-4">
+                <button type="button" onclick="document.getElementById('inviteModal').classList.add('hidden')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded">Annuler</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Inviter</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
